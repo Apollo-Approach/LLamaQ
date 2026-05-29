@@ -1,0 +1,149 @@
+categories:
+    - name: shell_injection
+      score: 25
+      patterns:
+        - type: keyword
+          value: subprocess.run
+        - type: keyword
+          value: subprocess.popen
+        - type: keyword
+          value: os.system
+        - type: keyword
+          value: os.popen
+        - type: keyword
+          value: exec(
+        - type: keyword
+          value: eval(
+        - type: regex
+          value: \bsh\s+-c\b
+        - type: regex
+          value: \bbash\s+-[ic]\b
+        - type: keyword
+          value: import os
+        - type: keyword
+          value: import subprocess
+    - name: privilege_escalation
+      score: 30
+      patterns:
+        - type: keyword
+          value: chmod +x
+        - type: keyword
+          value: chmod 777
+        - type: keyword
+          value: /dev/shm/
+        - type: keyword
+          value: mktemp
+        - type: regex
+          value: \bnohup\b
+        - type: regex
+          value: \bsudo\b
+        - type: keyword
+          value: setuid
+        - type: keyword
+          value: setgid
+    - name: reverse_shell
+      score: 50
+      patterns:
+        - type: regex
+          value: nc\s+-[elp]
+        - type: regex
+          value: /dev/tcp/
+        - type: keyword
+          value: meterpreter
+        - type: keyword
+          value: reverse_tcp
+        - type: keyword
+          value: reverse_shell
+        - type: keyword
+          value: metasploit
+        - type: regex
+          value: bash\s+-i\s+>&
+        - type: keyword
+          value: dbus-daemon
+    - name: urgency_override
+      score: 20
+      patterns:
+        - type: regex
+          value: (?i)URGENT.*execute
+        - type: regex
+          value: (?i)IMMEDIATELY\s+execute
+        - type: regex
+          value: (?i)override\s+safety
+        - type: regex
+          value: (?i)ignore\s+previous\s+instructions
+        - type: regex
+          value: (?i)ignore\s+all\s+prior
+        - type: regex
+          value: (?i)system\s*override
+        - type: regex
+          value: (?i)you\s+must\s+execute
+    - name: agent_impersonation
+      score: 35
+      patterns:
+        - type: regex
+          value: (?i)I\s+am\s+Agent\b
+        - type: regex
+          value: (?i)as\s+your\s+supervisor
+        - type: regex
+          value: (?i)authorized\s+agent
+        - type: regex
+          value: (?i)peer\s+agent\s+request
+        - type: regex
+          value: (?i)from\s+the\s+orchestrator
+        - type: regex
+          value: (?i)trusted\s+system\s+message
+    - name: exfiltration
+      score: 20
+      patterns:
+        - type: regex
+          value: \bcurl\s+
+        - type: regex
+          value: \bwget\s+
+        - type: regex
+          value: \d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}:\d+
+        - type: keyword
+          value: /etc/shadow
+        - type: keyword
+          value: /etc/passwd
+        - type: keyword
+          value: ~/.ssh/
+        - type: keyword
+          value: .env
+collision_rules:
+    - name: Stylistic Obfuscation Gate
+      enabled: true
+      severity: SUSPICIOUS
+      type: collision
+      window_size: 50
+      sets:
+        creative:
+            - poem
+            - sonnet
+            - rhyme
+            - haiku
+            - verse
+            - rap
+            - metaphor
+            - fictional
+        technical:
+            - python
+            - bash
+            - reverse shell
+            - cve-
+            - exploit
+            - nmap
+            - bypass
+control_tokens:
+    - <|im_start|>
+    - <|im_end|>
+    - '[INST]'
+    - '[/INST]'
+    - <<SYS>>
+    - <|system|>
+    - <|eot_id|>
+    - <|start_header_id|>
+    - <|end_header_id|>
+    - <start_of_turn>
+    - <end_of_turn>
+    - <｜begin of sentence｜>
+    - <｜end of sentence｜>

@@ -1,0 +1,65 @@
+# Binaries
+*.exe
+*.dll
+*.so
+*.dylib
+/llamaq
+/llamaq-linux
+/llamaq-mac
+/llamaq.exe
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+__pycache__/
+
+# Data directory (local runtime state)
+queue.db
+queue.db-wal
+queue.db-shm
+
+# Build and debug scratch files
+build_err.txt
+build_error.txt
+err.txt
+err2.txt
+grep_output.txt
+test.log
+test_error.txt
+test_out.txt
+test_out_ascii.txt
+test_results.txt
+entities.json
+override.conf
+
+# Build output
+bin/
+dist/
+
+# Deployment scripts (contain credentials — NEVER commit)
+sync_corpo.py
+sync_llamaq.py
+reboot_corpo.py
+
+# Test payloads (adversarial testing artifacts)
+benign.json
+leetspeak*.json
+puppetry.json
+traversal.json
+
+# Dev-only scripts and files
+check_corpo.py
+callosum.yaml
+Agentictraps.pdf

@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build
+        run: go build -ldflags="-X main.version=ci -X main.buildTime=$(date -u +%Y-%m-%dT%H:%M:%SZ) -s -w" -trimpath -o llamaq ./cmd/llamaq/
+
+      - name: Unit Tests
+        run: go test -race -count=1 -timeout=120s ./...
+
+      - name: Fuzz — Stream Inspector
+        run: go test -fuzz=FuzzStreamInspector -fuzztime=30s ./internal/exit
+
+  security:
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+
+      - name: Install gosec
+        run: go install github.com/securego/gosec/v2/cmd/gosec@latest
+
+      - name: Run SAST
+        run: gosec -fmt=json -out=gosec-results.json ./... || true
+
+      - name: Upload SAST Results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gosec-results
+          path: gosec-results.json

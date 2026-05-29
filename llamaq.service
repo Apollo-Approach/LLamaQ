@@ -1,0 +1,17 @@
+[Unit]
+Description=LlamaQ - Hardened Ollama Gateway
+After=network.target ollama.service
+Wants=ollama.service
+
+[Service]
+Type=simple
+Environment="HOME=/root"
+ExecStart=/usr/local/bin/llamaq serve
+Restart=always
+RestartSec=3
+# Security hardening — restrict filesystem writes to data directory
+ProtectSystem=full
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,30 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: llamaq-automaintainer
+spec:
+  template:
+    spec:
+      containers:
+      - image: gcr.io/PROJECT_ID/automaintainer:latest
+        env:
+        - name: GEMINI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: llamaq-gemini-key
+              key: latest
+        - name: GITHUB_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: llamaq-github-token
+              key: latest
+        - name: TELEGRAM_BOT_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: llamaq-telegram-token
+              key: latest
+        - name: TELEGRAM_CHAT_ID
+          valueFrom:
+            secretKeyRef:
+              name: llamaq-telegram-chat
+              key: latest
